@@ -2,7 +2,7 @@
 
 // 개인 정보와 API 설정은 이곳에서 수정합니다.
 const CONFIG = { github: 'jjaessung' };
-const state = { theme: 'light', menuOpen: false, projects: { status: 'loading', repos: [], filter: '전체' }, form: { errors: {}, submitted: false } };
+const state = { theme: 'light', menuOpen: false, projects: { status: 'loading', repos: [], filter: '전체', error: '' }, form: { errors: {}, submitted: false } };
 const $ = (selector) => document.querySelector(selector);
 const themeButton = $('.theme-toggle');
 const menuButton = $('.menu-toggle');
@@ -72,7 +72,7 @@ if ('IntersectionObserver' in window && !reducedMotion.matches) {
 // API 문자열은 HTML로 실행되지 않도록 이스케이프합니다.
 const escapeHTML = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
 const renderProjects = () => {
-  const { status, repos, filter } = state.projects;
+  const { status, repos, filter, error } = state.projects;
   const statusBox = $('#project-status');
   const grid = $('#project-grid');
   grid.setAttribute('aria-busy', String(status === 'loading'));
@@ -81,7 +81,7 @@ const renderProjects = () => {
   statusBox.hidden = false;
   if (status === 'loading') { statusBox.innerHTML = '<div class="spinner" aria-hidden="true"></div><p>프로젝트를 불러오는 중입니다.</p>'; return; }
   if (status === 'error') {
-    statusBox.innerHTML = '<p>프로젝트를 불러올 수 없습니다.</p><p>네트워크 연결 또는 GitHub 요청 제한을 확인해 주세요.</p><button type="button" class="button primary" id="retry-projects">다시 시도 ↻</button>';
+    statusBox.innerHTML = `<p>프로젝트를 불러올 수 없습니다.</p><p>${escapeHTML(error)}</p><button type="button" class="button primary" id="retry-projects">다시 시도 ↻</button>`;
     $('#retry-projects').addEventListener('click', loadProjects);
     return;
   }
@@ -99,6 +99,13 @@ const renderProjects = () => {
       <div class="project-meta"><span>● ${escapeHTML(language || '기타')}${fork ? ' · Fork' : ''}${archived ? ' · 보관됨' : ''}</span><span aria-label="별 ${Number(stargazers_count) || 0}개">☆ ${Number(stargazers_count) || 0}</span></div>
     </article>`).join('');
 };
+// 실패 원인에 따라 사용자에게 보여줄 안내 문구를 고릅니다.
+const getErrorMessage = (error) => {
+  if (error.status === 403 || error.status === 429) return 'GitHub 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
+  if (error.name === 'AbortError') return '응답 시간이 초과되었습니다. 다시 시도해 주세요.';
+  if (error.status) return `GitHub 응답 오류(HTTP ${error.status})가 발생했습니다.`;
+  return '네트워크 연결을 확인해 주세요.';
+};
 const loadProjects = async () => {
   state.projects.status = 'loading';
   renderProjects();
@@ -111,7 +118,8 @@ const loadProjects = async () => {
     let hasNext = true;
     while (hasNext) {
       const response = await fetch(`https://api.github.com/users/${encodeURIComponent(CONFIG.github)}/repos?sort=updated&per_page=100&page=${page}`, { signal: controller.signal, headers: { Accept: 'application/vnd.github+json' } });
-      if (!response.ok) throw new Error(`GitHub HTTP ${response.status}`);
+      // HTTP 상태 코드를 오류에 담아 catch에서 원인을 구분할 수 있게 합니다.
+      if (!response.ok) throw Object.assign(new Error(`GitHub HTTP ${response.status}`), { status: response.status });
       const data = await response.json();
       if (!Array.isArray(data)) throw new Error('Unexpected response');
       repos.push(...data);
@@ -120,7 +128,10 @@ const loadProjects = async () => {
     }
     state.projects.repos = repos;
     state.projects.status = 'success';
-  } catch { state.projects.status = 'error'; }
+  } catch (error) {
+    state.projects.status = 'error';
+    state.projects.error = getErrorMessage(error);
+  }
   finally { window.clearTimeout(timeout); renderProjects(); }
 };
 $('#project-filters').addEventListener('click', (event) => {

@@ -3,8 +3,12 @@
 순수 HTML, CSS, JavaScript만으로 만든 반응형 개인 포트폴리오입니다.
 프레임워크나 라이브러리 없이 **"사용자 이벤트 → 상태 변경 → 화면 업데이트"** 흐름을 직접 구현하는 것을 목표로 했습니다.
 
-- **배포 URL**: https://jjaessung.github.io/web_front1/
-- **저장소**: https://github.com/jjaessung/web_front1
+### 👉 [포트폴리오 사이트 바로가기](https://jjaessung.github.io/web_front1/)
+
+| 구분 | 링크 |
+| --- | --- |
+| 배포 사이트 | [https://jjaessung.github.io/web_front1/](https://jjaessung.github.io/web_front1/) |
+| 저장소 | [https://github.com/jjaessung/web_front1](https://github.com/jjaessung/web_front1) |
 
 ## 목차
 

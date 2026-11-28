@@ -1,332 +1,426 @@
 ﻿# 김재성의 웹 포트폴리오
 
-HTML, CSS, JavaScript로 만든 반응형 개인 포트폴리오입니다. 외부 프레임워크와 라이브러리 없이 화면 구성, 다크 모드, GitHub 프로젝트 조회, 문의 폼 검증을 구현했습니다.
+순수 HTML, CSS, JavaScript만으로 만든 반응형 개인 포트폴리오입니다.
+프레임워크나 라이브러리 없이 **"사용자 이벤트 → 상태 변경 → 화면 업데이트"** 흐름을 직접 구현하는 것을 목표로 했습니다.
+
+- **배포 URL**: https://jjaessung.github.io/web_front1/
+- **저장소**: https://github.com/jjaessung/web_front1
 
 ## 목차
 
-- [사용 기술](#사용-기술)
-- [주요 기능](#주요-기능)
-- [실행 방법](#실행-방법)
-- [폴더 구조](#폴더-구조)
-- [설정과 동작 기준](#설정과-동작-기준)
-- [학습 노트](#학습-노트)
+1. [프로젝트 소개](#1-프로젝트-소개)
+2. [스크린샷](#2-스크린샷)
+3. [사용 기술](#3-사용-기술)
+4. [주요 기능](#4-주요-기능)
+5. [실행 및 배포](#5-실행-및-배포)
+6. [폴더 구조와 파일 역할](#6-폴더-구조와-파일-역할)
+7. [구현 설명](#7-구현-설명)
+8. [동작 기준값](#8-동작-기준값)
+9. [테스트 방법](#9-테스트-방법)
+10. [요구사항 체크리스트](#10-요구사항-체크리스트)
+11. [작업 내역과 개선 예정](#11-작업-내역과-개선-예정)
 
-## 사용 기술
+---
+
+## 1. 프로젝트 소개
+
+| 항목 | 내용 |
+| --- | --- |
+| 목적 | React 학습 전에 DOM 조작, 이벤트, 비동기 처리를 직접 구현하며 웹의 동작 원리 이해 |
+| 결과물 | Hero · About · Skills · Projects · Contact · Footer로 구성된 한 페이지 포트폴리오 |
+| 핵심 | 다크 모드, 모바일 메뉴, GitHub API 연동(로딩/성공/에러/빈 상태), 문의 폼 검증 |
+| 제약 | 외부 라이브러리 금지, `var`·`onclick`·인라인 `style` 사용 금지 |
+
+## 2. 스크린샷
+
+> 스크린샷은 `images/screenshots/`에 추가할 예정입니다.
+
+| 화면 | 파일 |
+| --- | --- |
+| 데스크톱 (라이트) | `images/screenshots/desktop.png` |
+| 모바일 | `images/screenshots/mobile.png` |
+| 다크 모드 | `images/screenshots/dark.png` |
+| 프로젝트 상태 (로딩 / 에러 / 빈 상태) | `images/screenshots/states.png` |
+
+<!-- 스크린샷 추가 후 아래 주석을 해제하세요.
+![데스크톱](images/screenshots/desktop.png)
+![모바일](images/screenshots/mobile.png)
+![다크 모드](images/screenshots/dark.png)
+-->
+
+## 3. 사용 기술
 
 | 기술 | 사용 목적 |
 | --- | --- |
-| HTML5 | 시맨틱 마크업, 페이지 구조, 접근성 속성 |
-| CSS3 | Flexbox, Grid, CSS 변수, 반응형 레이아웃, 전환 효과 |
-| JavaScript | DOM 조작, 이벤트 처리, 상태 관리, 비동기 요청 |
-| GitHub REST API | 공개 저장소 목록과 프로젝트 정보 조회 |
+| HTML5 | 시맨틱 마크업, 접근성 속성(ARIA) |
+| CSS3 | CSS 변수, Flexbox, Grid, 미디어 쿼리, transition |
+| JavaScript (ES6+) | DOM 조작, 이벤트 처리, 상태 관리, `fetch` + `async/await` |
+| GitHub REST API | 공개 저장소 목록 조회 |
 | 브라우저 API | `localStorage`, `IntersectionObserver`, `matchMedia`, `AbortController` |
+| GitHub Actions + Pages | `main` 브랜치에 push하면 자동 배포 |
 
-## 주요 기능
+## 4. 주요 기능
 
 | 기능 | 설명 |
 | --- | --- |
-| 다크 모드 | 시스템 설정을 초기값으로 사용하고, 선택한 테마를 `localStorage`에 저장 |
-| 모바일 메뉴 | 메뉴 열기·닫기, 바깥 영역 클릭 및 Escape 키로 닫기 |
-| 페이지 이동 | 섹션 링크의 부드러운 스크롤과 이동 후 포커스 처리 |
-| 스크롤 UI | 헤더 스타일 변경, 맨 위로 이동 버튼 표시 |
-| 섹션 애니메이션 | 화면에 들어온 섹션을 `IntersectionObserver`로 감지해 표시 |
-| GitHub 프로젝트 | 공개 저장소를 페이지별로 조회하고 언어별로 필터링 |
-| 요청 상태 표시 | 로딩, 오류, 빈 결과 안내와 재시도 버튼 |
-| 문의 폼 검증 | 이름·이메일·메시지 필수 입력과 이메일 형식 검사 |
-| 접근성 | 본문 바로 가기, 키보드 포커스, ARIA 상태, 모션 감소 설정 지원 |
+| 다크 모드 | 토글 버튼으로 전환하고 `localStorage`에 저장. 저장값이 없으면 시스템 설정을 따름 |
+| 모바일 메뉴 | 햄버거 버튼으로 열고 닫음. 바깥 클릭, Esc 키, 화면 확대 시 자동으로 닫힘 |
+| 부드러운 스크롤 | 메뉴 링크를 누르면 해당 섹션으로 이동하고 포커스도 옮김 |
+| 스크롤 UI | 60px 이상이면 헤더 배경 변경, 300px 이상이면 맨 위로 버튼 표시 |
+| 스크롤 애니메이션 | 섹션이 20% 보이면 `IntersectionObserver`로 서서히 나타남 |
+| GitHub 프로젝트 | 공개 저장소를 페이지 단위로 모두 받아 카드로 표시 |
+| 언어 필터 | 저장소 언어로 필터 버튼을 자동 생성하고 `filter()`로 목록을 거름 |
+| 요청 상태 표시 | 로딩(스피너), 에러(원인별 문구 + 재시도), 빈 상태 메시지 |
+| 문의 폼 검증 | 필수값, 이메일 형식을 실시간 및 제출 시 검사하고 오류를 필드 아래 표시 |
+| 접근성 | 본문 바로 가기, 키보드 포커스, ARIA 상태, 움직임 줄이기 설정 대응 |
 
-> 문의 폼은 입력 검증을 위한 데모입니다. 메시지를 실제로 전송하지 않으며, 문의는 페이지의 이메일 링크를 이용합니다.
+> 문의 폼은 입력 검증 데모입니다. 메시지를 실제로 전송하지 않으며, 문의는 페이지의 이메일 링크를 이용합니다.
 
-## 실행 방법
+## 5. 실행 및 배포
 
-1. 저장소를 내려받습니다.
-2. 브라우저에서 `index.html`을 엽니다. 별도의 설치나 빌드 과정은 없습니다.
-3. 프로젝트 목록을 불러오려면 인터넷 연결이 필요합니다.
+### 로컬 실행
 
-GitHub API 요청에 실패하면 화면의 **다시 시도** 버튼으로 재요청할 수 있습니다.
+별도의 설치나 빌드 과정이 없습니다.
 
-## 폴더 구조
+| 방법 | 설명 |
+| --- | --- |
+| 파일 열기 | `index.html`을 브라우저로 엽니다. |
+| Live Server (권장) | VS Code에서 Live Server 확장을 설치하고 **Go Live**를 누르면 `http://127.0.0.1:5500`에서 열리며, 저장할 때마다 자동으로 새로고침됩니다. |
+
+프로젝트 목록을 불러오려면 인터넷 연결이 필요합니다.
+
+### 배포
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml)에 배포 워크플로가 있습니다. `main` 브랜치에 push하면 `index.html`, `css/`, `js/`, `images/`만 `public/`으로 복사해 GitHub Pages에 배포합니다.
+
+## 6. 폴더 구조와 파일 역할
 
 ```text
-Web_Front/
-├── .github/           # GitHub 설정 및 워크플로
+web_front1/
+├── .github/workflows/
+│   └── pages.yml      # GitHub Pages 자동 배포
 ├── css/
-│   └── style.css      # 레이아웃, 테마, 반응형 스타일
+│   └── style.css      # 표현: 색상, 레이아웃, 반응형, 다크 모드
 ├── images/
-│   └── profile.svg    # 프로필 일러스트 및 파비콘
+│   └── profile.svg    # 프로필 일러스트, 파비콘
 ├── js/
-│   └── main.js        # 이벤트, 상태 관리, GitHub API, 폼 검증
-├── index.html         # 페이지 구조와 콘텐츠
-├── prompt.md          # 프로젝트 관련 프롬프트
+│   └── main.js        # 동작: 이벤트, 상태 관리, API, 폼 검증
+├── index.html         # 구조: 페이지 뼈대와 내용
+├── prompt.md          # 과제 요구사항
 └── README.md
 ```
 
-## 설정과 동작 기준
+### 왜 세 파일로 나눴나
 
-### GitHub 계정 변경
-
-[`js/main.js`](js/main.js)의 `CONFIG.github`을 수정하면 해당 계정의 공개 저장소를 가져옵니다.
-
-```js
-const CONFIG = { github: 'jjaessung' };
-```
-
-사용하는 API 경로는 다음과 같습니다. 한 페이지에 최대 100개를 요청하고, 응답의 `Link` 헤더에 다음 페이지가 있으면 이어서 조회합니다.
-
-```text
-GET https://api.github.com/users/{username}/repos?sort=updated&per_page=100&page={page}
-```
-
-### 화면과 요청 기준
-
-| 항목 | 기준 | 구현 위치 |
+| 파일 | 담당 | 예시 |
 | --- | --- | --- |
-| 헤더 스타일 변경 | 스크롤 위치 60px 이상 | `js/main.js` → `renderScroll` |
-| 맨 위로 이동 버튼 | 스크롤 위치 300px 이상 | `js/main.js` → `renderScroll` |
-| 섹션 표시 애니메이션 | 요소의 20%가 화면에 진입 | `js/main.js` → `threshold: 0.2` |
-| GitHub 요청 제한 시간 | 전체 조회에 15초 | `js/main.js` → `loadProjects` |
-| 태블릿 레이아웃 | 화면 너비 768px 이상 | `css/style.css` → 미디어 쿼리 |
-| 데스크톱 크기 조정 | 화면 너비 1024px 이상 | `css/style.css` → 미디어 쿼리 |
+| `index.html` | **무엇이 있는가** (구조·내용) | `<button class="theme-toggle">` 버튼이 있다 |
+| `css/style.css` | **어떻게 보이는가** (표현) | `[data-theme="dark"]`이면 이런 색이다 |
+| `js/main.js` | **어떻게 반응하는가** (동작) | 클릭되면 `data-theme`을 바꾼다 |
 
-## 학습 노트
-
-아래 예시는 구현 원리를 설명하기 위해 일부를 간추린 코드입니다. 전체 동작은 [`index.html`](index.html), [`css/style.css`](css/style.css), [`js/main.js`](js/main.js)에서 확인할 수 있습니다.
-
-### 1. HTML · CSS · JavaScript 연결
-
-- **HTML**은 페이지의 구조와 내용을 정의합니다.
-- **CSS**는 색상, 크기, 배치와 같은 스타일을 담당합니다.
-- **JavaScript**는 사용자 이벤트에 반응하고 상태와 화면을 갱신합니다.
+- **수정할 곳이 명확합니다.** 색상은 CSS, 문구는 HTML, 계정 설정은 JS만 고치면 됩니다.
+- **서로 덜 깨집니다.** class 이름만 유지하면 디자인을 바꿔도 JS는 그대로입니다.
+- **캐싱과 재사용이 됩니다.** CSS/JS 파일은 브라우저가 캐시해서 다음 방문 때 더 빨리 뜹니다.
+- 세 파일은 **class, id, data 속성 이름**으로만 연결됩니다. 서로의 내부 구현은 몰라도 됩니다.
 
 ```html
 <link rel="stylesheet" href="css/style.css">
-<script src="js/main.js" defer></script>
+<script src="js/main.js" defer></script>  <!-- defer: HTML을 다 읽은 뒤 실행 -->
 ```
 
-현재 프로젝트는 두 태그를 `<head>`에 둡니다. 외부 스크립트의 `defer`는 HTML 파싱과 함께 파일을 내려받고, 파싱이 끝난 뒤 실행하도록 합니다. 따라서 스크립트에서 DOM 요소에 접근할 수 있습니다.
+## 7. 구현 설명
 
-### 2. HTML의 의미와 접근성
+### 7.1 시맨틱 태그를 고른 기준
 
-<details>
-<summary>시맨틱 태그, 속성, ID와 클래스</summary>
+> **"이 영역은 어떤 역할인가?"** 역할이 있으면 의미 있는 태그를, 배치용이면 `div`를 썼습니다.
 
-#### 시맨틱 태그
+```text
+<header>        사이트 상단 (로고, 테마 버튼, 메뉴)
+ └ <nav>        섹션 이동 링크 (<ul><li><a>)
+<main>          페이지 핵심 내용 (1개)
+ ├ <section>    메뉴 항목 1개 = section 1개, 각각 <h2> 제목으로 시작
+ │  └ <article> 떼어내도 의미가 통하는 카드 (기술 카드, 프로젝트 카드)
+ └ <form>       <label for>와 <input id>를 짝지음
+<footer>        저작권, 연락처
+```
 
-`<header>`, `<nav>`, `<main>`, `<section>`, `<article>`, `<footer>`는 콘텐츠의 역할을 나타냅니다. `<div>`와 `<span>`은 자체적으로 특정한 의미를 갖지 않는 범용 요소입니다.
-
-`<header>`는 태그 자체로 의미를 전달합니다. `<div id="header">`의 `id`는 요소를 식별하는 이름이며, 시맨틱 태그의 의미를 대신하지 않습니다.
-
-#### 주요 속성
-
-| 속성 | 역할 |
+| 기준 | 적용 |
 | --- | --- |
-| `id`, `class` | CSS와 JavaScript에서 요소를 선택하는 이름 |
-| `href` | 링크의 목적지 |
-| `src` | 이미지나 스크립트 등 리소스의 주소 |
-| `type` | 버튼이나 입력 요소의 종류 |
-| `placeholder` | 입력 예시나 힌트. 레이블을 대신하지 않음 |
-| `alt` | 이미지의 대체 텍스트 |
-| `aria-label` | 요소의 접근 가능한 이름 |
-| `aria-pressed` | 토글 버튼의 눌림 상태 |
-| `aria-expanded` | 메뉴 등의 펼침 상태 |
+| 제목이 있는 주제 묶음 → `section` | About, Skills, Projects, Contact |
+| 혼자서도 완결된 콘텐츠 → `article` | 기술 카드, 프로젝트 카드 |
+| 이동은 `<a>`, 동작은 `<button>` | 메뉴 링크 / 테마, 필터, 재시도, 제출 |
+| 제목은 문서 목차 순서 | `h1` 1개 → 섹션마다 `h2` → 카드마다 `h3` |
+| 태그만으로 부족한 의미는 ARIA로 보충 | `aria-label`, `aria-expanded`, `role="status"`, `aria-live` |
 
-#### ID와 클래스
+### 7.2 CSS 변수와 다크 모드
 
-| 구분 | ID | 클래스 |
-| --- | --- | --- |
-| 사용 범위 | 문서 안에서 고유한 값 | 여러 요소에서 재사용 가능 |
-| CSS 선택자 | `#nav-menu` | `.theme-toggle` |
-| JavaScript 조회 | `getElementById('nav-menu')` | `querySelectorAll('.reveal')` |
+색상, 글꼴, 간격을 `:root`에 변수로 정의하고, 다크 모드에서는 변수 값만 바꿉니다.
 
-#### 레이블과 입력창 연결
+```css
+:root               { --bg: #f8f7f2; --text: #242b25; --accent: #254e3c; ... }
+[data-theme="dark"] { --bg: #151d18; --text: #edf0e8; --accent: #b8d2a8; ... }
 
-`label`의 `for`와 입력창의 `id`를 일치시키면 레이블을 눌러 입력창에 포커스를 줄 수 있습니다.
-
-```html
-<label for="name">이름</label>
-<input type="text" id="name" name="name">
+.primary { background: var(--accent); color: var(--on-accent); }
 ```
 
-</details>
+| 이점 | 이 프로젝트에서 |
+| --- | --- |
+| 한 번에 테마 전환 | JS가 `data-theme`만 바꾸면 `var(--...)`를 쓰는 **77곳**의 색이 함께 바뀜 |
+| 한 곳만 수정 | `--accent` 한 줄을 바꾸면 버튼, 링크, 필터 등 21곳에 반영 |
+| 이름이 역할을 설명 | `--green`이 아니라 `--accent`, `--muted`, `--surface` |
+| 디자인 일관성 | 보조 글자색 14곳이 정확히 같은 `--muted` |
 
-### 3. CSS 레이아웃과 반응형 디자인
+변수가 없었다면 다크 모드용 규칙을 컴포넌트마다 따로 써야 하고, 하나라도 빠뜨리면 그 부분만 밝게 남는 버그가 생깁니다.
 
-<details>
-<summary>Flexbox, Grid, CSS 변수, 다크 모드와 애니메이션</summary>
+### 7.3 Flexbox와 Grid
 
-#### Flexbox와 Grid
+> **Flexbox**: 내용물이 크기를 정하는 한 줄 나열 · **Grid**: 틀을 먼저 정하고 채우는 배치
 
-| 구분 | Flexbox | Grid |
+| 방식 | 적용 위치 | 선택한 이유 |
 | --- | --- | --- |
-| 배치 기준 | 주로 한 방향의 정렬 | 행과 열을 함께 구성 |
-| 활용 예 | 내비게이션, 버튼 묶음 | 기술 카드, 프로젝트 카드 |
-
-프로젝트 카드에는 다음 스타일을 사용합니다.
+| Flexbox | 내비게이션 | 로고는 왼쪽, 메뉴는 오른쪽 (`space-between`) |
+| Flexbox + `wrap` | 태그, 필터 버튼 | 글자 길이만큼의 너비로 나열하고, 넘치면 다음 줄로 |
+| Flexbox (세로) | 프로젝트 카드 내부 | `margin-top: auto`로 언어와 별 정보를 카드 맨 아래에 고정 |
+| Grid `auto-fit` | 프로젝트 카드 목록 | 미디어 쿼리 없이 열 개수 자동 조절, 마지막 줄 카드도 같은 너비 |
+| Grid | About, Contact, Hero 2단 | `grid-template-columns` 한 줄로 1단 ↔ 2단 전환, Hero 하단은 `1/-1`로 전체 폭 |
+| Grid | 아이콘 버튼 | `place-items: center` 한 줄로 가운데 정렬 |
 
 ```css
 .project-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-  gap: 20px;
 }
 ```
 
-- `auto-fit`: 공간에 맞춰 열 개수를 자동으로 조절합니다.
-- `min(100%, 280px)`: 좁은 화면에서는 컨테이너 너비를 넘지 않도록 합니다.
-- `1fr`: 남은 공간을 열들이 나누어 사용합니다.
+**바깥 배치는 Grid, 안쪽 정렬은 Flexbox**로 함께 썼습니다.
 
-`block`, `inline`, `inline-block`은 기본 배치 방식이며, `position`은 요소의 위치를 조절합니다. `float`은 이미지 주변으로 텍스트가 흐르게 할 때 사용할 수 있습니다.
+### 7.4 `onclick` 대신 `addEventListener`
 
-#### CSS 변수와 다크 모드
+HTML에는 인라인 이벤트 속성이 없고, 이벤트는 모두 `main.js`에서 12곳에 연결합니다.
 
-CSS 변수에 색상과 간격 등의 값을 모아두고 `var()`로 사용합니다. 다음은 개념 예시입니다.
+| 비교 | `onclick="..."` | `addEventListener` |
+| --- | --- | --- |
+| 코드 위치 | HTML에 JS가 섞임 | JS 파일에만 있음 |
+| 같은 요소에 여러 개 | 마지막 하나만 남음 | 여러 개가 쌓임 |
+| 옵션 | 불가 | `{ passive: true }` 등 지정 가능 |
+| `window`, `matchMedia` 등 | 일부 불가 | 모든 대상에 사용 가능 |
+| 나중에 생기는 요소 | 문자열로 매번 삽입 | 부모에 한 번만 연결 (이벤트 위임) |
 
-```css
-:root {
-  --bg: #ffffff;
-  --text: #222222;
-}
+| 이벤트 | 사용처 |
+| --- | --- |
+| `click` | 테마, 햄버거, 바깥 클릭, 섹션 링크, 맨 위로, 재시도, 필터(위임) |
+| `keydown` | Esc로 메뉴 닫기 |
+| `scroll` | 헤더 스타일, 맨 위로 버튼 (`passive: true`) |
+| `change` | `matchMedia`로 화면 폭 변화 감지 |
+| `input` / `submit` | 폼 실시간 검증 / 제출 시 전체 검증 |
 
-[data-theme="dark"] {
-  --bg: #111111;
-  --text: #eeeeee;
-}
+### 7.5 상태 관리: 이벤트 → 상태 변경 → 화면 업데이트
 
-body {
-  background: var(--bg);
-  color: var(--text);
-}
-```
-
-JavaScript가 `<html>`의 `data-theme` 값을 변경하면 해당 테마의 변수가 적용됩니다.
-
-#### 모바일 퍼스트
-
-기본 스타일을 작은 화면에 맞춰 작성하고, 화면이 넓어질 때 미디어 쿼리로 확장합니다. 기술 카드는 기본 1열이며 768px 이상에서 3열로 바뀝니다.
-
-```css
-.skills-grid {
-  display: grid;
-  gap: 16px;
-}
-
-@media (min-width: 768px) {
-  .skills-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
-```
-
-#### 전환과 스크롤 효과
-
-- `:hover`: 마우스가 요소 위에 있을 때의 스타일입니다.
-- `transition`: 스타일 변화가 일정 시간에 걸쳐 일어나도록 합니다.
-- `box-shadow`: 요소에 그림자를 추가합니다.
-- `scroll-behavior: smooth`: 앵커 이동 등에 부드러운 스크롤을 적용합니다.
-
-현재 섹션 링크는 JavaScript의 `scrollIntoView()`로 이동과 포커스를 함께 처리합니다. 섹션 표시 효과는 `IntersectionObserver`와 `.reveal.is-pending`, `.reveal.is-visible` 클래스로 구현합니다. 사용자 설정이 모션 감소인 경우 애니메이션을 줄입니다.
-
-</details>
-
-### 4. JavaScript 이벤트와 상태 관리
-
-<details>
-<summary>DOM, 변수, 함수, 배열 처리와 화면 갱신</summary>
-
-#### DOM과 이벤트
-
-DOM은 브라우저가 HTML을 해석해 만든 트리 구조입니다. JavaScript는 이 구조에서 요소를 찾고, 속성과 내용을 변경합니다.
+현재 상태를 `state` 객체 하나에 모으고, 화면은 항상 `render` 함수가 상태를 읽어 그립니다.
 
 ```js
-const themeButton = document.querySelector('.theme-toggle');
+const state = {
+  theme: 'light',
+  menuOpen: false,
+  projects: { status: 'loading', repos: [], filter: '전체', error: '' },
+  form: { errors: {}, submitted: false },
+};
+```
 
+**예시: 다크 모드**
+
+```text
+① 이벤트           ② 상태 변경             ③ 화면 업데이트
+◐ 버튼 클릭   →   state.theme = 'dark'  →  renderTheme()
+                                           → <html data-theme="dark">
+                                           → CSS 변수가 바뀌어 전체 색 변경
+```
+
+```js
 themeButton.addEventListener('click', () => {
-  state.theme = state.theme === 'dark' ? 'light' : 'dark';
-  renderTheme();
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';  // 상태 변경
+  renderTheme();                                              // 화면 갱신
+  localStorage.setItem('portfolio-theme', state.theme);       // 새로고침 후 유지
 });
 ```
 
-`querySelector()`는 요소를 찾고, `addEventListener()`는 이벤트가 발생했을 때 실행할 콜백을 등록합니다. 콜백은 등록 즉시 실행되는 것이 아니라 사용자가 버튼을 클릭할 때 실행됩니다.
+| 흐름 | 이벤트 | 상태 | 렌더 함수 |
+| --- | --- | --- | --- |
+| 다크 모드 | 테마 버튼 클릭 | `state.theme` | `renderTheme()` |
+| 메뉴 | 햄버거, Esc, 바깥 클릭 등 | `state.menuOpen` | `renderMenu()` |
+| API 호출 | 페이지 로드, 재시도 | `state.projects.status` | `renderProjects()` |
+| 필터 | 필터 버튼 클릭 | `state.projects.filter` | `renderProjects()` |
+| 폼 검증 | 입력, 제출 | `state.form.errors` | `renderForm()` |
 
-#### 변수와 함수
+**왜 state를 따로 두었나**
 
-- `const`: 변수에 다른 값을 다시 대입할 수 없습니다. 객체 내부의 속성은 변경할 수 있습니다.
-- `let`: 값이 바뀌는 변수에 사용하며 블록 범위를 가집니다.
-- `var`: 함수 범위를 가지며 같은 범위에서 재선언할 수 있습니다.
-- 화살표 함수: `const renderTheme = () => { ... };` 형태로 함수를 정의합니다.
-- `DOMContentLoaded`: HTML 파싱과 지연 스크립트 실행이 끝났을 때 발생하는 이벤트입니다. 현재 코드는 `defer`로 로드되어 최상위에서 초기화를 수행합니다.
+- 화면(DOM)을 보고 현재 상태를 판단하지 않고, **진짜 상태를 JS에 하나만** 둡니다. 메뉴를 닫는 경로가 다섯 가지여도 `state.menuOpen = false; renderMenu();`로 똑같이 처리됩니다.
+- 원본 저장소 목록처럼 **화면에 남지 않는 데이터**도 보관합니다. 그래서 필터를 바꿔도 API를 다시 부르지 않습니다.
+- 객체로 묶으면 전체 상태가 한눈에 보이고, `state.projects.error`와 `state.form.errors`처럼 이름이 겹치지 않습니다.
+- `state`는 메모리에만 있어서 새로고침하면 초기화됩니다. 새로고침 후 유지가 필요한 테마만 `localStorage`에 따로 저장합니다.
 
-#### 템플릿 리터럴과 구조 분해
-
-백틱으로 감싼 문자열에는 `${표현식}`을 넣을 수 있습니다. 구조 분해는 객체나 배열의 값을 변수로 꺼내는 문법입니다.
-
-```js
-const { status, repos, filter } = state.projects;
-const message = `프로젝트 ${repos.length}개`;
-const language = repos[0]?.language ?? '기타';
-```
-
-`??`는 왼쪽 값이 `null` 또는 `undefined`일 때 오른쪽 값을 사용합니다.
-
-#### 배열 메서드
-
-| 메서드 | 역할 | 예시 |
-| --- | --- | --- |
-| `map()` | 각 요소를 변환해 새 배열 생성 | `repos.map(({ language }) => language)` |
-| `filter()` | 조건을 만족하는 요소로 새 배열 생성 | `repos.filter((repo) => repo.language === 'JavaScript')` |
-| `forEach()` | 각 요소에 작업 수행 | `buttons.forEach((button) => button.focus())` |
-
-#### 상태 → 화면 갱신
-
-현재 프로젝트는 테마, 메뉴, 프로젝트, 폼 상태를 `state` 객체에 저장합니다.
+### 7.6 GitHub API: `async/await`와 `try/catch`
 
 ```text
-사용자 이벤트 또는 API 응답
-  → state 변경
-  → render 함수 호출
-  → DOM 갱신
+loadProjects()
+├─ status = 'loading' → render (스피너)
+├─ 15초 타이머 (AbortController)
+├─ try   { await fetch → 응답 검사 → 다음 페이지 반복 → status = 'success' }
+├─ catch { status = 'error', 원인별 문구 저장 }
+└─ finally { 타이머 해제, render }   ← 성공이든 실패든 한 번
 ```
-
-프로젝트 조회의 `status`는 `loading`, `success`, `error` 중 하나입니다. 빈 결과는 별도 상태 문자열 대신 저장소 배열 또는 필터 결과의 길이로 판단합니다.
-
-</details>
-
-### 5. GitHub API와 문의 폼
-
-<details>
-<summary>비동기 요청, 오류 처리, 입력 검증</summary>
-
-#### fetch와 async/await
-
-`fetch()`는 네트워크 요청을 보내고 Promise를 반환합니다. `async` 함수 안에서 `await`를 사용하면 응답을 기다린 뒤 다음 처리를 이어갈 수 있습니다.
 
 ```js
-const response = await fetch(
-  `https://api.github.com/users/${encodeURIComponent(CONFIG.github)}/repos?sort=updated&per_page=100&page=1`
-);
-
-if (!response.ok) {
-  throw new Error(`GitHub HTTP ${response.status}`);
-}
-
-const repos = await response.json();
+const response = await fetch(`https://api.github.com/users/${user}/repos?sort=updated&per_page=100&page=${page}`, { signal });
+if (!response.ok) throw Object.assign(new Error(`GitHub HTTP ${response.status}`), { status: response.status });
 ```
 
-실제 `loadProjects()`는 다음 페이지까지 조회하고, `try/catch/finally`로 성공·오류 상태와 화면 갱신을 처리합니다. `AbortController`는 제한 시간이 지나면 요청을 중단합니다. API에서 가져온 문자열은 `escapeHTML()`로 이스케이프한 뒤 카드에 표시합니다.
+- **`fetch`는 HTTP 403, 404가 와도 reject하지 않습니다.** 그래서 `response.ok`를 직접 검사해 `throw`합니다.
+- 받은 데이터는 지역 배열에 모았다가 **모든 페이지가 성공했을 때만** `state`에 넣습니다. 중간에 실패해도 일부만 보이는 상태가 생기지 않습니다.
+- 모든 실패가 `catch` 하나로 모이고, `getErrorMessage()`가 원인에 맞는 문구를 고릅니다.
 
-#### 조회 흐름
+| 실패 원인 | 화면 문구 |
+| --- | --- |
+| 403 / 429 (요청 한도 초과) | GitHub 요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요. |
+| 15초 시간 초과 | 응답 시간이 초과되었습니다. 다시 시도해 주세요. |
+| 그 밖의 HTTP 오류 | GitHub 응답 오류(HTTP 404)가 발생했습니다. |
+| 인터넷 끊김 등 | 네트워크 연결을 확인해 주세요. |
 
-1. `status`를 `loading`으로 설정하고 로딩 UI를 표시합니다.
-2. 조회에 성공하면 `repos`를 저장하고 `success`로 변경합니다.
-3. 조회에 실패하면 `error`로 변경하고 재시도 버튼을 표시합니다.
-4. 저장소나 필터 결과가 없으면 빈 결과 메시지를 표시합니다.
+화면은 `renderProjects()`가 상태를 보고 하나를 고릅니다.
 
-#### 문의 폼 검증
+| 상태 | 화면 |
+| --- | --- |
+| `loading` | 스피너 + "프로젝트를 불러오는 중입니다." |
+| `error` | 원인별 문구 + **다시 시도** 버튼 |
+| `success` + 0개 | "표시할 프로젝트가 없습니다." |
+| `success` | 필터 버튼 + 프로젝트 카드 |
 
-- `input` 이벤트: 수정 중인 필드의 필수값과 이메일 형식을 검사합니다.
-- `submit` 이벤트: `event.preventDefault()`로 기본 제출을 막고 모든 필드를 검사합니다.
-- 오류 표시: 필드별 메시지와 `aria-invalid`를 갱신합니다.
-- 포커스 이동: 오류가 있으면 첫 번째 오류 필드로 이동합니다.
-- 검증 성공: 입력 확인 안내를 표시합니다. 실제 전송 기능은 연결되어 있지 않습니다.
+### 7.7 배열 메서드로 카드 만들기
 
-</details>
+```text
+repos ─┬─ map + Set ─→ 언어 목록 ─→ map + join ─→ 필터 버튼
+       └─ filter ────→ visible ──→ map + join ─→ 프로젝트 카드
+```
+
+```js
+const languages = ['전체', ...new Set(repos.map(({ language }) => language || '기타'))];
+const visible = repos.filter(({ language }) => filter === '전체' || (language || '기타') === filter);
+grid.innerHTML = visible.map(({ name, description, language, stargazers_count }, index) => `
+  <article class="project-card"> ... ${escapeHTML(name)} ... </article>`).join('');
+```
+
+| 메서드 | 입력 → 출력 | 용도 |
+| --- | --- | --- |
+| `map` | N개 → N개 (모양 변환) | 저장소 → 언어, 언어 → 버튼, 저장소 → 카드 HTML |
+| `filter` | N개 → 0~N개 | 선택한 언어의 저장소만 남김 |
+| `join('')` | 배열 → 문자열 | `innerHTML`에 넣기 위해 (생략하면 쉼표가 보임) |
+| `forEach` | 순회 | 링크마다 리스너 연결, 폼 필드 순회 |
+| 구조 분해 | 객체 → 변수 | `({ name, language }) => ...`로 필요한 필드만 꺼냄 |
+
+### 7.8 문의 폼 검증
+
+```text
+input 이벤트 ──┐
+               ├─→ validate() → state.form.errors → renderForm() → 오류 문구 + aria-invalid
+submit 이벤트 ─┘                                                    → CSS가 빨간 테두리 표시
+```
+
+- `validate()`는 **판정만** 하고, DOM은 `renderForm()`만 바꿉니다.
+- `input`: 입력 중인 칸만 검사 · `submit`: `preventDefault()` 후 세 칸 모두 검사하고 첫 번째 오류 칸으로 포커스
+- 이메일은 `type="email"` 검사와 정규식 `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`로 확인합니다.
+
+### 7.9 접근성과 보안
+
+| 구분 | 내용 |
+| --- | --- |
+| 키보드 | 본문 바로 가기, `:focus-visible` 표시, Esc로 메뉴 닫기, 이동 후 포커스 이동 |
+| 스크린 리더 | `aria-pressed`, `aria-expanded`, `aria-invalid`, `aria-live`로 상태 변화 안내 |
+| 움직임 줄이기 | `prefers-reduced-motion` 설정 시 애니메이션과 부드러운 스크롤 해제 |
+| XSS 방지 | API 문자열은 `escapeHTML()`, URL은 `encodeURIComponent()` 처리 후 삽입 |
+| 외부 링크 | `target="_blank"`에 `rel="noopener noreferrer"` |
+
+## 8. 동작 기준값
+
+| 항목 | 기준 | 위치 |
+| --- | --- | --- |
+| 헤더 스타일 변경 | 스크롤 60px 이상 | `main.js` → `renderScroll` |
+| 맨 위로 버튼 표시 | 스크롤 300px 이상 | `main.js` → `renderScroll` |
+| 섹션 등장 애니메이션 | 요소의 20%가 보일 때 (`threshold: 0.2`) | `main.js` → `IntersectionObserver` |
+| GitHub 요청 제한 시간 | 전체 조회 15초 | `main.js` → `loadProjects` |
+| 태블릿 레이아웃 | 768px 이상 | `style.css` → 미디어 쿼리 |
+| 데스크톱 레이아웃 | 1024px 이상 | `style.css` → 미디어 쿼리 |
+
+GitHub 계정은 `main.js`의 `CONFIG.github`에서 바꿀 수 있습니다.
+
+```js
+const CONFIG = { github: 'jjaessung' };
+```
+
+## 9. 테스트 방법
+
+개발자 도구(F12)를 열고 다음 순서로 확인합니다.
+
+| 상태 | 확인 방법 | 기대 화면 |
+| --- | --- | --- |
+| 성공 | **Network** 탭에서 `repos?...` 요청이 `200`인지, Preview의 저장소 수와 카드 수가 같은지 확인 | 필터 버튼 + 카드 |
+| 로딩 | Network 탭 **No throttling** → **Slow 3G** 후 새로고침 | 스피너 |
+| 에러 | **Offline**으로 바꾸고 새로고침, 또는 Wi-Fi를 끄고 새로고침 | 원인별 문구 + 재시도 버튼 |
+| 재시도 | 온라인으로 되돌리고 **다시 시도** 클릭 | 스피너 → 카드 |
+| 404 오류 | Console: `CONFIG.github = 'no-such-user-zz9x'; loadProjects();` | "GitHub 응답 오류(HTTP 404)…" |
+| 빈 상태 | Console: `state.projects.status = 'success'; state.projects.repos = []; renderProjects();` | "표시할 프로젝트가 없습니다." |
+
+> GitHub API는 로그인 없이 **시간당 60회**까지만 호출할 수 있습니다. 새로고침을 반복하면 403 오류 화면이 나올 수 있습니다.
+
+## 10. 요구사항 체크리스트
+
+### 필수
+
+| 구분 | 요구사항 | 상태 |
+| --- | --- | --- |
+| 구성 | `index.html` · `css/` · `js/` · `images/` 분리 | ✅ |
+| HTML | 시맨틱 태그, 섹션 6개, 앵커 내비게이션, `alt`, `label for` | ✅ |
+| CSS | `:root` 변수, `[data-theme="dark"]` 변수 | ✅ |
+| CSS | 내비게이션 Flexbox, 프로젝트 Grid `auto-fit` + `minmax` | ✅ |
+| CSS | 모바일 퍼스트, 768px / 1024px, 모바일 햄버거 메뉴 | ✅ |
+| CSS | hover + transition, 카드 box-shadow | ✅ |
+| JS | `defer`, `const`/`let`만 사용, `addEventListener`만 사용 | ✅ |
+| JS | `click` · `submit` · `scroll` · `input` 이벤트, `preventDefault()` | ✅ |
+| 인터랙션 | 햄버거 메뉴, 부드러운 스크롤, 맨 위로 버튼, 헤더 스타일, 다크 모드 저장, 스크롤 애니메이션 | ✅ |
+| 폼 | 필수값, 이메일 형식, 필드 옆 오류, 성공 메시지 | ✅ |
+| ES6+ | 화살표 함수, 템플릿 리터럴, 구조 분해, `map` / `filter` / `forEach` | ✅ |
+| API | `fetch` + `async/await`, `try/catch`, 로딩 · 성공 · 에러 · 빈 상태 | ✅ |
+| 상태 관리 | "상태 → 렌더링" 흐름 3개 이상 (5개 구현) | ✅ |
+| 제약 | 인라인 `style`, `onclick`, 외부 라이브러리 미사용 | ✅ |
+| 배포 | GitHub Pages | ✅ |
+| README | 프로젝트 설명, 사용 기술, 배포 URL | ✅ |
+| README | 스크린샷 | ⬜ 추가 예정 |
+
+### 보너스
+
+| 요구사항 | 상태 |
+| --- | --- |
+| 언어별 프로젝트 필터링 | ✅ |
+| 시스템 다크 모드 감지 (`prefers-color-scheme`) | ✅ |
+| Hero 타이핑 효과 | ⬜ |
+| 폼 실제 전송 (Formspree, EmailJS) | ⬜ |
+
+## 11. 작업 내역과 개선 예정
+
+### 작업 내역
+
+| 작업 | 내용 |
+| --- | --- |
+| 포트폴리오 구현 | 6개 섹션, 반응형 레이아웃, 다크 모드, 메뉴, 스크롤 UI, 폼 검증 |
+| GitHub API 연동 | 페이지 단위 전체 조회, 언어 필터, 요청 상태별 화면, 15초 제한 |
+| 자동 배포 | GitHub Actions로 `main` push 시 GitHub Pages 배포 |
+| CSS 가독성 개선 | 한 줄로 압축된 `style.css`를 섹션별 주석과 들여쓰기로 정리 (스타일 결과는 동일) |
+| API 오류 안내 개선 | 실패 원인(요청 한도, 시간 초과, HTTP 오류, 네트워크)에 따라 다른 문구 표시 |
+| README 재작성 | 구현 이유와 흐름을 설명할 수 있도록 구조 정리 |
+
+### 개선 예정
+
+- [ ] 데스크톱 / 모바일 / 다크 모드 스크린샷 추가
+- [ ] 프로필 영역 `<figure>` + `<figcaption>`, 연락처 `<address>` 등 시맨틱 보완
+- [ ] 간격, serif 글꼴도 CSS 변수로 정리
+- [ ] `?demo=loading` 같은 상태 확인용 테스트 모드
+- [ ] 보너스: Hero 타이핑 효과, 폼 실제 전송
